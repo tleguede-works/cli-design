@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Audit a command-line program against the mechanically checkable clig.dev rules.
 
+Covers exit codes, help, stdout/stderr split, and decoration: no ANSI escapes or
+icon glyphs when output is piped, NO_COLOR honored on a TTY.
+
 Only harmless invocations are made: --help, -h, --version, an unknown flag, and
 no arguments with stdin closed. The real actions of the target are never run
 on purpose, but a badly behaved program could still do something when invoked
@@ -29,6 +32,8 @@ import sys
 import time
 
 ANSI = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]")
+# Status icons and emoji: misc symbols and dingbats (✔ ✖ ⚠), info sign (ℹ), emoji planes.
+ICON = re.compile("[\u2139\u2600-\u27bf\U0001f300-\U0001faff]")
 BOGUS_FLAG = "--clig-audit-no-such-flag"
 
 
@@ -148,6 +153,12 @@ def audit(cmd, timeout, skip_no_args):
                 "--help output contains escape codes even though stdout is not a TTY")
     else:
         res.add("no ANSI escapes when stdout is piped", "pass")
+    found = ICON.search(text(h["out"]))
+    if found:
+        res.add("no icon glyphs when stdout is piped", "warn",
+                f"found {found.group()!r} in piped --help output; use the ASCII fallback off a TTY")
+    else:
+        res.add("no icon glyphs when stdout is piped", "pass")
 
     # 5. --version
     v = run(cmd, ["--version"], timeout)
@@ -173,6 +184,12 @@ def audit(cmd, timeout, skip_no_args):
         else:
             res.add("usage errors go to stderr, not stdout", "warn", "no error message at all")
         err = text(b["err"])
+        found = ICON.search(err)
+        if found:
+            res.add("no icon glyphs in piped error output", "warn",
+                    f"found {found.group()!r} in stderr while it is not a TTY; use the ASCII fallback")
+        else:
+            res.add("no icon glyphs in piped error output", "pass")
         if "Traceback (most recent call last)" in err or re.search(r"^\s+at .+:\d+:\d+\)?$", err, re.M) or "panicked at" in err:
             res.add("no stack trace for usage errors", "fail", "a raw stack trace was shown for a simple usage error")
         else:

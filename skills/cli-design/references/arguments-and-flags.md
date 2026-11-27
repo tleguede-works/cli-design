@@ -4,25 +4,7 @@ Terminology: **args** are positional (`cp foo bar` — order matters). **Flags**
 
 ## Use a parsing library
 
-It handles flags, help, errors and often spelling suggestions correctly. Some good ones:
-
-| Language | Libraries |
-|---|---|
-| Multi-platform | docopt |
-| Bash | argbash (or `getopts` for tiny scripts) |
-| Go | Cobra, urfave/cli |
-| Haskell | optparse-applicative |
-| Java | picocli |
-| Julia | ArgParse.jl, Comonicon.jl |
-| Kotlin | clikt |
-| Node | oclif (also commander, yargs) |
-| Deno | `@std/cli` parseArgs |
-| Perl | Getopt::Long |
-| PHP | symfony/console, CLImate |
-| Python | argparse, Click, Typer |
-| Ruby | TTY toolkit |
-| Rust | clap |
-| Swift | swift-argument-parser |
+It handles flags, help, errors and often spelling suggestions correctly. The list of parsing libraries per language, and how to choose among them, is in `packages.md`.
 
 ## Designing args and flags
 
