@@ -16,10 +16,10 @@ After the goal is clear (what the CLI does, who runs it, language, how it is dis
 ## Procedure
 
 1. **List the needs** that this CLI actually has, from the categories in the tables below. Ignore the rest. A one-command tool does not need a prompt library.
-2. **Search for current options**, not from memory. Use web search, the package registry (npm, PyPI, crates.io, pkg.go.dev) and the library docs; package landscapes move quickly and the tables below can be stale. Do this once per category.
+2. **Search for current options**, not from memory. Use web search, the package registry (npm, PyPI, crates.io, pkg.go.dev) and the library docs; package landscapes move quickly and the tables below can be stale. Do this once per category. Compare at least two finalists where there is a real choice (parsing, prompts, progress); a registry lookup that only proves the package exists is not a comparison. If you have no search or registry access, say the choice comes from memory and is unverified.
 3. **Check each finalist against the criteria** below.
 4. **Reject what is small enough to write.** If the library replaces under about 30 lines, write the lines.
-5. **Show the user the choice** before installing anything: one line per package (what for, why this one, main alternative rejected), and the total dependency count.
+5. **Tell the user the choice**: one line per package (what for, why this one, main alternative rejected), and the total dependency count. Ask before installing only if the choice is hard to undo (a framework); otherwise state it and go on.
 6. **Install with a pinned version and a lockfile**, and double-check the exact package name (typosquatted names are a real supply-chain vector).
 
 ## Selection criteria

@@ -68,4 +68,6 @@ Convention: prompt for `y`/`yes` when interactive; require `-f`/`--force` (or `-
 - **Moderate** — deleting a directory, deleting a remote resource, bulk changes that can't easily be undone. Usually prompt. Offer `--dry-run`.
 - **Severe** — deleting something complex like a whole remote app or server. Make it hard to confirm by accident: require typing the resource's name. Allow `--confirm=<name>` so it remains scriptable.
 
+**Existing unattended callers.** When you fix a tool that already runs from cron, CI or another script, requiring `--force` makes its current command line start failing, and the nightly job silently stops. Keep that invocation working: prompt only when stdin and stderr are terminals (a human is present), do not prompt otherwise, and make the unattended path safer without a prompt: delete only what the tool itself created (for example names matching its own timestamp pattern), run destructive steps only after the main step succeeded, and add `--dry-run`. Say in your report that you made this choice and what the caller can do to opt in to stricter behavior.
+
 Watch for non-obvious destruction: changing a count in a config from 10 to 1 that implicitly deletes 9 things is severe and should be hard to do by accident.
