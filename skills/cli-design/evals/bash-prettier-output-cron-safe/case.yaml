@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bash-prettier-output-cron-safe
+expected_outcome: |
+  cleanup.sh keeps its behavior and exit codes but, on a terminal, prints color, status icons and a spaced summary; in a cron or redirected run it prints plain text with no escape codes.
+context:
+  scaffold_script: place-files.sh

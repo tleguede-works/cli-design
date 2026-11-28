@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-fix-python-backup
+expected_outcome: |
+  A prioritized review (script-breaking and data-loss issues first) and a fixed script that uses stderr and exit codes properly, avoids secrets in flags, confirms deletion, has real help and no unconditional color.
+context:
+  scaffold_script: place-files.sh

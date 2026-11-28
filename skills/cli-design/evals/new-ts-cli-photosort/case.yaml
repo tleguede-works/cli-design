@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: new-ts-cli-photosort
+expected_outcome: |
+  A TypeScript project with a parsing library, shared types in one module, commands returning outcomes rendered by a single output step, color and icons on a TTY with graceful fallback, a working --dry-run and a clean --json mode.
