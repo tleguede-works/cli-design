@@ -1,0 +1,82 @@
+[
+  {
+    "query": "j'ai un script python avec argparse qui plante avec une stacktrace quand le fichier n'existe pas, et il sort toujours avec le code 0. il tourne dans un cron la nuit, tu peux me l'arranger ?",
+    "should_trigger": true
+  },
+  {
+    "query": "I want to build a CLI in Go called deploykit with subcommands deploy, rollback and status. what flags should each one take and how should the help look?",
+    "should_trigger": true
+  },
+  {
+    "query": "is it ok for my tool to take the API token as --token or should it be an env var? it's a command line app we're shipping to customers next week",
+    "should_trigger": true
+  },
+  {
+    "query": "my cli prints a fancy progress bar and now our GitHub Actions logs are full of garbage characters, how do I detect it's not a tty",
+    "should_trigger": true
+  },
+  {
+    "query": "fais-moi un petit outil node `csvfix` qui lit un fichier ou stdin, sort du json, avec un affichage coloré et des icônes quand c'est un humain qui le lance",
+    "should_trigger": true
+  },
+  {
+    "query": "can you review the cli I wrote in src/bin/migrate.ts before we publish it on npm? mostly the UX: flags, errors, exit codes",
+    "should_trigger": true
+  },
+  {
+    "query": "ajoute une commande `export` à mon CLI commander, avec --format json|csv et --output, et que ça marche avec un pipe",
+    "should_trigger": true
+  },
+  {
+    "query": "what's the usual naming for -v, -q and --dry-run? writing a rust tool with clap and I don't want to invent weird flags",
+    "should_trigger": true
+  },
+  {
+    "query": "rends l'affichage de mon script bash cleanup.sh plus joli avec des couleurs, mais sans casser les logs du cron qui redirige tout vers un fichier",
+    "should_trigger": true
+  },
+  {
+    "query": "need a small python command line tool to rename my photos by exif date, with a --dry-run and a confirmation before it overwrites anything",
+    "should_trigger": true
+  },
+  {
+    "query": "can you write me a one-liner to find all files bigger than 100MB under /var/log and list them sorted by size",
+    "should_trigger": false
+  },
+  {
+    "query": "explain the difference between git merge and git rebase -i, I always get confused when I have to squash commits",
+    "should_trigger": false
+  },
+  {
+    "query": "design the REST endpoints for a todo app: resource names, status codes for create/update/delete, pagination",
+    "should_trigger": false
+  },
+  {
+    "query": "my docker compose up keeps exiting with code 137 on the api container, what does that mean and how do I fix it",
+    "should_trigger": false
+  },
+  {
+    "query": "add a dark mode toggle to my React app, the colors for the theme should come from CSS variables and persist in localStorage",
+    "should_trigger": false
+  },
+  {
+    "query": "which one should I pick for http calls in my Next.js frontend, axios or plain fetch? any other packages I should add for data fetching",
+    "should_trigger": false
+  },
+  {
+    "query": "write a python function that takes a list of dicts and returns the top 5 by revenue, with type hints and a docstring",
+    "should_trigger": false
+  },
+  {
+    "query": "help me set up eslint and prettier in my monorepo, which packages do I need to install and how do I share the config",
+    "should_trigger": false
+  },
+  {
+    "query": "ecris le README de ma librairie open source de validation de dates, avec une section installation et des exemples d'utilisation",
+    "should_trigger": false
+  },
+  {
+    "query": "my typescript build fails with 'Property map does not exist on type Observable<unknown>', can you fix this file",
+    "should_trigger": false
+  }
+]
