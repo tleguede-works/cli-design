@@ -1,6 +1,6 @@
 ---
 name: cli-design
-description: Design, build, review and fix command-line programs (CLIs) using the Command Line Interface Guidelines (clig.dev). Covers argument and flag design, help text, stdout vs stderr, exit codes, --json/--plain output, color and TTY detection, NO_COLOR, error messages, prompts and --no-input, confirmations for destructive actions, subcommands, config files and env var precedence, secrets handling, Ctrl-C/signals, progress output, naming, distribution, telemetry and deprecation. Use this skill whenever the user is writing or changing any command-line tool, script with flags, or subcommand (argparse, Click, Typer, Cobra, clap, oclif, commander, picocli, yargs, bash getopts…), asks to "add a CLI" to a project, asks how flags/help/output/exit codes should work, or wants a CLI reviewed for UX or scriptability — even if they never say "guidelines" or "best practices".
+description: Use this skill for any work on a program run from a shell (building, modifying, reviewing or fixing a command-line tool or script), based on the Command Line Interface Guidelines (clig.dev). Trigger when the user wants a CLI created or added to a project, or is working with argument parsers (argparse, Click, Typer, Cobra, clap, commander, yargs, oclif, getopts). Also trigger when a script crashes with a stack trace, returns the wrong exit status, or is meant to run unattended (cron, CI, pipes). Covers flags and arguments, help text, stdout vs stderr, exit codes, --json output, color and TTY detection, error messages, prompts and confirmations, subcommands, config and env vars, secrets, Ctrl-C, progress, packaging, code structure, and readable colorful terminal output. Use it even if the user never mentions "CLI" or "guidelines", and also for requests in other languages such as French. Skip it for one-off shell one-liners, git usage questions, and non-CLI code.
 ---
 
 # CLI design (based on clig.dev)
@@ -11,24 +11,27 @@ This skill turns the [Command Line Interface Guidelines](https://clig.dev/) into
 
 A CLI has two audiences at once: a human typing at a terminal, and a script piping its output somewhere. Design for the human first, then make sure nothing you did for the human breaks the script. Almost every rule below falls out of that tension:
 
-- **Human-first**: say what happened, suggest next steps, rewrite errors in plain language, show progress, lead help with examples.
+- **Human-first**: say what happened, suggest next steps, rewrite errors in plain language, show progress, lead help with examples. On a terminal that means color, status icons and airy layout by default (`references/visual-design.md`).
 - **Composable**: primary output on stdout, chatter on stderr, meaningful exit codes, stable `--json`/`--plain` output, no prompts or color or animation when there's no TTY.
 - **Consistent**: use the flag names users already know (`-h`, `--force`, `--dry-run`, `-o`), and behave the same across subcommands.
 - **Conversational**: users learn a CLI by trial and error. Each error message and each suggestion is part of that conversation.
 - **Robust and respectful**: validate early, time out, survive Ctrl-C, don't phone home without consent, don't leak secrets.
+- **Built, not improvised**: shared types in one place, one render step that owns all output, existing packages where they exist (`references/code-architecture.md`, `references/packages.md`).
 
 The guidelines are defaults, not law. If a rule is wrong for this specific program, break it deliberately and say why.
 
 ## Workflow
 
 **When building a new CLI or adding commands:**
-1. Pick an argument-parsing library rather than hand-parsing `sys.argv` (see the list in `references/arguments-and-flags.md`). It gets help, errors, and typo suggestions right for free.
-2. Sketch the interface first: command name, subcommands (noun-verb or verb-noun, but consistent), positional args vs flags, which actions are destructive. Show the user this sketch when the design is non-trivial — interfaces are hard to change later.
-3. Implement with the **Essentials** below baked in from the first commit.
-4. Read the relevant reference file(s) for the parts you're touching (table below).
-5. Run `scripts/audit_cli.py` against the built command and fix what it flags.
+1. **Pin down the goal**: what the CLI does, who runs it (a person, scripts, or both), how it is distributed. Take the language from the project; if there is none, ask the user, and if you can't ask, pick the best fit for the job and say so. Don't default to a favorite.
+2. **Research packages before writing code**: follow `references/packages.md` to find maintained libraries for the needs this CLI really has (argument parsing, prompts, progress, color, tables, config paths, tests, packaging). Tell the user which packages you chose and why (one line each). Ask first only when the choice is hard to undo, such as a framework.
+3. Sketch the interface: command name, subcommands (noun-verb or verb-noun, but consistent), positional args vs flags, which actions are destructive. Show the user this sketch when the design is non-trivial — interfaces are hard to change later.
+4. **Lay the foundation first** (skip for a single-purpose script without `--json`; thresholds in `code-architecture.md`): the shared types module, the `Outcome` and error hierarchy, and the theme (`references/code-architecture.md`, `references/visual-design.md`; working code in `references/snippets-structured.md`). Commands return data; one render step writes everything.
+5. Read the reference file(s) for the parts you're touching (table below).
+6. Implement with the **Essentials** below baked in from the first commit, with color and icons on by default for a TTY.
+7. Run `scripts/audit_cli.py` against the built command and fix what it flags.
 
-**When reviewing or fixing an existing CLI:** go through the **Review checklist**, run `scripts/audit_cli.py`, and report findings ranked by impact (broken scripting and data loss first, polish last). Quote the specific code and propose concrete diffs, not just principles.
+**When reviewing or fixing an existing CLI:** go through the **Review checklist** (including code structure and look & feel), run `scripts/audit_cli.py`, and report findings ranked by impact (broken scripting and data loss first, polish last). Quote the specific code and propose concrete diffs, not just principles.
 
 ## Essentials (get these right every time)
 
@@ -38,11 +41,11 @@ These are the rules whose violation makes a CLI broken rather than merely unpoli
 2. **stdout is for output, stderr is for messages**. The thing the user asked for (data, results, machine-readable output) goes to stdout. Logs, progress, warnings, errors, prompts go to stderr. Otherwise `mycmd | jq` breaks.
 3. **Help**: `-h` and `--help` show help and exit 0, wherever they appear in the command line (`mycmd sub --foo -h` still shows help for `sub`). Don't give `-h` any other meaning. If the command needs args and got none, show concise help (description, 1–2 examples, pointer to `--help`) rather than an error wall. Git-like tools also support `mycmd help <sub>`.
 4. **TTY awareness**: check whether stdin/stdout/stderr are terminals.
-   - No color, spinners or progress animation when the stream isn't a TTY. Check stdout and stderr separately.
+   - No color, spinners, progress animation or unicode icons (use the ASCII fallback) when the stream isn't a TTY. Check stdout and stderr separately.
    - Disable color also when `NO_COLOR` is set and non-empty, `TERM=dumb`, or `--no-color` is passed. Honor `FORCE_COLOR` if you support forcing.
    - Never *require* a prompt: if stdin isn't a TTY (or `--no-input` is passed), don't prompt — fail with a message naming the flag that supplies the value.
 5. **Errors for humans**: catch expected errors and say what went wrong and how to fix it ("Can't write to out.txt: permission denied. Try `chmod +w out.txt`."). No raw stack traces for expected failures; keep tracebacks for genuinely unexpected errors, ideally behind `--debug`/`--verbose` or in a log file, with a pointer to where to report bugs.
-6. **Dangerous actions need confirmation**: prompt (`y/yes`) when interactive; require `--force` (or `--yes`) when not. For severe actions (deleting a whole app/server), make the user type the resource name, with `--confirm=<name>` for scripts. Offer `--dry-run`/`-n` for bulk or hard-to-undo changes.
+6. **Dangerous actions need confirmation**: prompt (`y/yes`) when interactive; require `--force` (or `--yes`) when not. For a tool that already runs unattended (cron, CI), don't turn its existing command line into a failure: prompt only when a human is at a terminal, and shrink the damage instead (touch only what the tool created, offer `--dry-run`). For severe actions (deleting a whole app/server), make the user type the resource name, with `--confirm=<name>` for scripts. Offer `--dry-run`/`-n` for bulk or hard-to-undo changes.
 7. **Secrets never via flags or env vars**: flag values leak into `ps` and shell history; env vars leak into logs, child processes, `docker inspect`. Accept secrets via `--password-file`, stdin, or a credential store; prompt with echo off.
 8. **Full-length flags**: every short flag has a long form (`-o`/`--output`). Reserve single letters for the commonly used ones.
 9. **Say something within ~100ms**, and show progress for anything slow. A silent CLI looks hung. Print before network calls. Put timeouts on network operations.
@@ -53,18 +56,22 @@ These are the rules whose violation makes a CLI broken rather than merely unpoli
 | Working on… | Read |
 |---|---|
 | Help text, usage, examples, man pages, web docs, "did you mean" | `references/help-and-docs.md` |
-| Output format, `--json`/`--plain`, `-q`, color, emoji, pagers, state-change messages, error messages | `references/output-and-errors.md` |
-| Args vs flags, standard flag names, defaults, `-` for stdin/stdout, prompts, `--no-input`, confirmations, secrets, parsing libraries | `references/arguments-and-flags.md` |
+| Output format, `--json`/`--plain`, `-q`, color rules, pagers, state-change messages, error messages | `references/output-and-errors.md` |
+| Args vs flags, standard flag names, defaults, `-` for stdin/stdout, prompts, `--no-input`, confirmations, secrets | `references/arguments-and-flags.md` |
 | Subcommand structure, robustness (validation, progress, timeouts, parallelism, crash-only), signals/Ctrl-C, deprecation and backwards compatibility | `references/subcommands-robustness-compat.md` |
 | Config files, XDG, precedence, environment variables, `.env`, naming the command, distribution/install/uninstall, analytics/telemetry | `references/config-env-naming-distribution.md` |
-| Language-specific snippets (TTY detection, color, exit codes, signal handling) in Python, Go, Node, Rust, Bash | `references/snippets.md` |
+| Language-specific minimal snippets (TTY detection, color, exit codes, signal handling) in Python, Go, Node, Rust, Bash | `references/snippets.md` |
+| Code structure: shared types in one place, `Outcome` base and variants, error hierarchy with hints and exit codes, parse → run → render | `references/code-architecture.md` |
+| Working structured examples (Outcome + errors + themed render) in Python, TypeScript, Go, Rust, Bash | `references/snippets-structured.md` |
+| Choosing existing packages: procedure, criteria, candidates per language, parsing library list | `references/packages.md` |
+| Color palette, status icons with ASCII fallback, layout and readability, spinners and next-step hints | `references/visual-design.md` |
 
 ## Review checklist
 
 Use this when reviewing a CLI, or as a final pass before calling your own CLI done. Mark each as ✅ / ⚠️ / ❌ in the review.
 
 **Basics**
-- [ ] Uses an argument-parsing library
+- [ ] Uses an argument-parsing library, and other packages were chosen on purpose (`packages.md`), not rebuilt by hand
 - [ ] Exit 0 on success, non-zero on every failure path (check `except` blocks and early returns)
 - [ ] Primary output → stdout; logs/errors/progress/prompts → stderr
 
@@ -97,6 +104,17 @@ Use this when reviewing a CLI, or as a final pass before calling your own CLI do
 - [ ] Secrets not accepted via flags or env vars; password prompts don't echo
 - [ ] Flags work before and after subcommands where possible
 
+**Code structure** (CLIs with several commands or `--json`; see `code-architecture.md`)
+- [ ] Shared types live in one module; JSON output shapes are named and exported
+- [ ] Commands return an `Outcome` and never print or exit; one render step writes all output
+- [ ] One error hierarchy, each error with a hint and its exit code; one function maps outcomes to exit codes
+
+**Look & feel** (see `visual-design.md`)
+- [ ] On a TTY: semantic colors and status icons by default; ASCII fallback when unicode is unavailable
+- [ ] Meaning never rests on color or an icon alone; no decoration in `--json`/`--plain` or off a TTY
+- [ ] Colors and glyphs come from one theme module, not literals in commands
+- [ ] Output is spaced and aligned: blank lines between blocks, indented details, summary last, width respected
+
 **Subcommands, robustness, compat**
 - [ ] Consistent flags/output/verbs across subcommands; no confusing pairs like update/upgrade
 - [ ] No catch-all default subcommand; no implicit prefix abbreviations
@@ -116,7 +134,7 @@ Use this when reviewing a CLI, or as a final pass before calling your own CLI do
 
 ## Auditing a real binary
 
-`scripts/audit_cli.py` runs the command in a sandboxed way (help/version/bogus-flag only — it never runs real actions) and checks the mechanically verifiable rules: help on `-h`/`--help`, `--version`, unknown-flag handling and exit codes, stdout/stderr split, no ANSI escapes when piped, `NO_COLOR` honored under a pseudo-TTY, no hang on missing input.
+`scripts/audit_cli.py` runs the command in a sandboxed way (help/version/bogus-flag only — it never runs real actions) and checks the mechanically verifiable rules: help on `-h`/`--help`, `--version`, unknown-flag handling and exit codes, stdout/stderr split, no ANSI escapes or icon glyphs when piped, `NO_COLOR` honored under a pseudo-TTY, no hang on missing input.
 
 ```bash
 python3 scripts/audit_cli.py -- mycmd              # top-level command
@@ -128,7 +146,7 @@ It exits non-zero if any check fails, so it can sit in CI. It only covers what c
 
 ## When writing the review/report
 
-Lead with the issues that break scripts or risk data (exit codes, stdout pollution, prompts without TTY, unconfirmed destructive actions, secrets in flags), then UX issues (help, errors, output), then polish. For each: what's wrong, where (file:line), why it matters for users, and the fix as code.
+Lead with the issues that break scripts or risk data (exit codes, stdout pollution, prompts without TTY, unconfirmed destructive actions, secrets in flags), then UX issues (help, errors, output), then structure and look & feel, then polish. For each: what's wrong, where (file:line), why it matters for users, and the fix as code.
 
 ## Attribution
 

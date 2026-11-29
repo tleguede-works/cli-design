@@ -19,7 +19,7 @@ Choose the mechanism by how specific, stable and complex the setting is:
 
 Implement this as one merge step so every setting follows the same order, and make the effective config inspectable (e.g. `myapp config show` with the source of each value) if there are many settings.
 
-**Follow the XDG Base Directory spec.** Config in `$XDG_CONFIG_HOME/myapp/` (default `~/.config/myapp/`), cache in `$XDG_CACHE_HOME` (`~/.cache`), data in `$XDG_DATA_HOME` (`~/.local/share`), state in `$XDG_STATE_HOME` (`~/.local/state`). Don't litter `~` with dotfiles. On macOS/Windows, either use XDG anyway (common for dev tools) or the platform dirs (libraries: `platformdirs` (Python), `dirs` (Rust), `os.UserConfigDir` (Go), `env-paths` (Node)).
+**Follow the XDG Base Directory spec.** Config in `$XDG_CONFIG_HOME/myapp/` (default `~/.config/myapp/`), cache in `$XDG_CACHE_HOME` (`~/.cache`), data in `$XDG_DATA_HOME` (`~/.local/share`), state in `$XDG_STATE_HOME` (`~/.local/state`). Don't litter `~` with dotfiles. On macOS/Windows, either use XDG anyway (common for dev tools) or the platform dirs (path libraries per language are in `packages.md`).
 
 **Modifying another program's config requires consent.** Ask, and say exactly what you'll change. Prefer adding a new file (`/etc/cron.d/myapp`) over appending to a shared one (`/etc/crontab`). If you must edit a shared file, delimit your additions with a dated comment.
 
@@ -56,7 +56,7 @@ Further reading: "The Poetics of CLI Command Names" (Smallstep).
 
 ## Distribution
 
-- **Ship a single binary if possible.** For interpreted languages consider PyInstaller, Nuitka, `deno compile`, Node SEA/pkg, etc. Otherwise use the platform's native package manager (Homebrew, apt, winget, …) so nothing is scattered on disk unremovably. Tread lightly on the user's machine.
+- **Ship a single binary if possible.** For interpreted languages consider the packaging tools listed in `packages.md` (PyInstaller, Nuitka, `deno compile`, `bun build --compile`, Node SEA...). Otherwise use the platform's native package manager (Homebrew, apt, winget, …) so nothing is scattered on disk unremovably. Tread lightly on the user's machine.
 - Exception: language-specific tools (a linter for language X) can assume that language's runtime and package manager (`pipx`, `npm -g`, `cargo install`).
 - **Easy to uninstall**, with instructions right below install instructions — people often want to uninstall right after installing.
 

@@ -14,7 +14,7 @@ Subcommands tame a complex tool, or fold closely related tools into one (RCS →
 
 **Responsive beats fast.** Print something within ~100ms. Before a network request, say what you're doing so it doesn't look hung.
 
-**Show progress for long work.** A spinner or progress bar makes a program feel faster. If a bar may stall, add an ETA or an animated element so the user knows it's alive. Libraries: tqdm / rich (Python), schollz/progressbar, charmbracelet/bubbles (Go), node-progress, ora, cli-progress (Node), indicatif (Rust). Only animate on a TTY.
+**Show progress for long work.** A spinner or progress bar makes a program feel faster. If a bar may stall, add an ETA or an animated element so the user knows it's alive. Progress libraries per language are listed in `packages.md`; how a spinner ends and what it looks like is in `visual-design.md`. Only animate on a TTY.
 
 **Parallelism, thoughtfully.** Big usability win (`docker pull`'s per-layer bars), but interleaved output is easy to get wrong — use a library that supports multiple bars. If you hide logs behind progress bars on success, **print the logs on failure**, or debugging becomes impossible.
 

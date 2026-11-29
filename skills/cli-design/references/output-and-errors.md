@@ -22,7 +22,7 @@
 
 **Density via structure.** Compact, scannable layouts like `ls -l` permissions let beginners ignore detail and experts read it at a glance.
 
-**Color with intention.** Highlight what matters, red for errors. If everything is colored, nothing is. Disable color when:
+**Color with intention.** On a terminal, color is on by default and carries meaning: red for errors, green for success, and so on (palette and icons in `visual-design.md`). If everything is colored, nothing is. Disable color when:
 - stdout or stderr isn't a TTY — check each separately; colored stderr is still useful when stdout is piped
 - `NO_COLOR` is set and non-empty (any value)
 - `TERM=dumb`
@@ -32,11 +32,11 @@
 
 **No animations when not a TTY.** Otherwise progress bars become pages of garbage in CI logs.
 
-**Symbols and emoji where they clarify** — to separate kinds of lines or draw attention (✅ done, ❌ critical warning). Easy to overdo; too many makes the tool look cluttered or toy-like.
+**Symbols to separate kinds of lines** — a status icon at the start of a result line (✔ done, ✖ failed, ⚠ needs attention), with an ASCII fallback off a TTY. Keep them consistent and never the only carrier of meaning; too many, or decorative ones, make the tool look cluttered or toy-like. Rules and the full icon set are in `visual-design.md`.
 
 **No developer-only output by default.** Internal details belong in `--verbose`/`--debug`. Ask newcomers to try the tool; they'll spot noise you can't see.
 
-**stderr isn't a log file by default.** No `ERR`/`WARN` level labels, timestamps, or module names unless verbose.
+**stderr isn't a log file by default.** No `ERR`/`WARN` level labels, timestamps, or module names unless verbose. A status icon on a result line is not a level label: it says what happened to the user's request, and only appears on lines that report an outcome.
 
 **Pager for lots of text** (like `git diff`), only when stdout is a TTY (and stdin, for interactive control). Good default: `less -FIRX` — doesn't page if it fits one screen, case-insensitive search, passes color, leaves output on screen after quitting. Honor `$PAGER`. Libraries (e.g. pypager) can be more robust than spawning `less` yourself.
 
@@ -57,6 +57,6 @@ Good error = what happened + why (if known) + what to do next. Include the offen
 
 **Make bug reports effortless**: e.g. print a URL that pre-fills version, OS, and the error.
 
-Exit with a non-zero code on every error path, after the message has been written to stderr.
+Exit with a non-zero code on every error path, after the message has been written to stderr. In a CLI with several commands, build this into the error type itself (message, hint, exit code) rather than at each call site: see `code-architecture.md`.
 
 Further reading: Google "Writing Helpful Error Messages"; Nielsen Norman Group "Error-Message Guidelines".

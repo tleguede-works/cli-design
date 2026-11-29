@@ -1,11 +1,11 @@
 # Implementation snippets
 
-Small, copyable patterns for the mechanics the guidelines ask for. Adapt names; keep the behavior.
+Small, copyable patterns for the mechanics the guidelines ask for. Adapt names; keep the behavior. These blocks are the **minimal** versions, right for a small script. For a CLI with several subcommands or `--json`, use the structured versions (Outcome, error hierarchy, themed output with color and icons) in `snippets-structured.md`.
 
 ## Contents
 - Python (argparse / Click)
 - Go (Cobra)
-- Node (commander)
+- Node / TypeScript (commander)
 - Rust (clap)
 - Bash
 
@@ -97,7 +97,7 @@ func main() {
 
 Use `PersistentFlags()` for flags that should work before or after subcommands. Cobra provides "did you mean" suggestions, `help <cmd>`, completion and man page generation (`cobra/doc`). Passwords: `term.ReadPassword(int(os.Stdin.Fd()))`.
 
-## Node (commander)
+## Node / TypeScript (commander)
 
 ```js
 const useColor = (stream) =>
@@ -114,7 +114,7 @@ process.stdout.on("error", (e) => { if (e.code === "EPIPE") process.exit(0); });
 // so buffered stdout is flushed.
 ```
 
-commander: `.option("--no-input")` creates `opts.input === false`; `.showSuggestionAfterError()` gives typo suggestions; `program.configureOutput({ writeErr })` controls error output. Many color libraries (chalk, picocolors) already respect `NO_COLOR`/`FORCE_COLOR` — verify rather than assume.
+commander: `.option("--no-input")` creates `opts.input === false`; `.showSuggestionAfterError()` gives typo suggestions; `program.configureOutput({ writeErr })` controls error output. Many color libraries (see `packages.md`) already respect `NO_COLOR`/`FORCE_COLOR` — verify rather than assume.
 
 ## Rust (clap)
 
@@ -137,7 +137,7 @@ fn main() -> std::process::ExitCode {
 }
 ```
 
-Crates: `anstream`/`owo-colors` (color with auto-detect), `ctrlc` (signals), `rpassword`, `indicatif` (progress), `clap_mangen` (man pages), `clap_complete`.
+Useful crates for the rest of the mechanics: `ctrlc` (signals), `rpassword` (secrets), `clap_mangen` (man pages), `clap_complete` (completions). Color, progress and other terminal crates are listed in `packages.md`.
 
 ## Bash
 
